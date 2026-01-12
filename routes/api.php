@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\SearchSuggestionController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,3 +17,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('api-test', [HomeController::class, "apiTest"])->name('user.maintenance');
 Route::post('api-create', [HomeController::class, "apiCreate"])->name('user.maintenance');
+
+// API gợi ý sản phẩm khi tìm kiếm
+Route::get('search-suggestions', [SearchSuggestionController::class, 'suggestions'])->name('api.search.suggestions');

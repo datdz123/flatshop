@@ -8,7 +8,7 @@ use App\Repository\Eloquent\ProductReviewRepository;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-class ProductDetailService 
+class ProductDetailService
 {
     /**
      * @var ProductRepository
@@ -26,20 +26,29 @@ class ProductDetailService
     private $productReviewReprository;
 
     /**
+     * @var RecommendationService
+     */
+    private $recommendationService;
+
+    /**
      * ProductService constructor.
      *
      * @param ProductRepository $productRepository
+     * @param ProductReviewService $productReviewService
+     * @param ProductReviewRepository $productReviewRepository
+     * @param RecommendationService $recommendationService
      */
-    
+
     public function __construct(
         ProductRepository $productRepository,
         ProductReviewService $productReviewService,
         ProductReviewRepository $productReviewRepository,
-    )
-    {
+        RecommendationService $recommendationService,
+    ) {
         $this->productRepository = $productRepository;
         $this->productReviewService = $productReviewService;
         $this->productReviewReprository = $productReviewRepository;
+        $this->recommendationService = $recommendationService;
     }
 
     /**
@@ -67,7 +76,7 @@ class ProductDetailService
             ->whereNull('products_color.deleted_at')
             ->whereNull('products_size.deleted_at')
             ->get();
-        
+
         // lấy tổng số lượng sao được đánh giá và thông tin 
         $ratingsByProduct = $this->productReviewReprository->getRatingByProduct($product->id);
 
@@ -102,10 +111,18 @@ class ProductDetailService
         //get related products
         $relatedProducts = $this->productRepository->getRelatedProducts($product);
 
-        foreach($relatedProducts as $key => $relatedProduct) {
+        foreach ($relatedProducts as $key => $relatedProduct) {
             $relatedProducts[$key]->avg_rating = $this->productReviewReprository->avgRatingProduct($relatedProduct->id)->avg_rating ?? 0;
             $relatedProducts[$key]->sum = $this->productRepository->getQuantityBuyProduct($relatedProduct->id);
         }
+
+        // Lấy sản phẩm gợi ý AI (những người mua sản phẩm này cũng mua)
+        $aiRecommendedProducts = $this->recommendationService->getSimilarProducts($product->id, 4);
+        foreach ($aiRecommendedProducts as $key => $aiProduct) {
+            $aiRecommendedProducts[$key]->avg_rating = $this->productReviewReprository->avgRatingProduct($aiProduct->id)->avg_rating ?? 0;
+            $aiRecommendedProducts[$key]->sum = $this->productRepository->getQuantityBuyProduct($aiProduct->id);
+        }
+
         //trả dữ liệu cho controller
         return [
             'title' => TextLayoutTitle("payment_method"),
@@ -118,7 +135,7 @@ class ProductDetailService
             'avgRating' => $avgRating,
             'productReviews' => $productReviews,
             'relatedProducts' => $relatedProducts,
+            'aiRecommendedProducts' => $aiRecommendedProducts,
         ];
     }
 }
-?>

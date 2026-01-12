@@ -34,17 +34,18 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-4 col-sm-4 col-xs-4">
-                    <div class="promo-box"><img src="{{ asset('asset/client/images/promotion-01.png') }}" alt=""></div>
-                </div>
-                <div class="col-md-4 col-sm-4 col-xs-4">
-                    <div class="promo-box"><img src="{{ asset('asset/client/images/promotion-02.png') }}" alt=""></div>
-                </div>
-                <div class="col-md-4 col-sm-4 col-xs-4">
-                    <div class="promo-box"><img src="{{ asset('asset/client/images/promotion-03.png') }}" alt=""></div>
-                </div>
-            </div>
-        </div>
-    </div> --}}
+                    <div class="promo-box"><img src="{{ asset('asset/client/images/promotion-01.png') }}" alt="">
+</div>
+</div>
+<div class="col-md-4 col-sm-4 col-xs-4">
+    <div class="promo-box"><img src="{{ asset('asset/client/images/promotion-02.png') }}" alt=""></div>
+</div>
+<div class="col-md-4 col-sm-4 col-xs-4">
+    <div class="promo-box"><img src="{{ asset('asset/client/images/promotion-03.png') }}" alt=""></div>
+</div>
+</div>
+</div>
+</div> --}}
 </div>
 <div class="clearfix"></div>
 <div class="container_fullwidth">
@@ -54,25 +55,25 @@
             <div class="control"></div>
             <ul>
                 <li>
-                <div class="row">
-                    @foreach ($bellingProducts as $bellingProduct)
-                    <div class="col-md-3 col-sm-6">
-                        <div class="products">
-                            <div class="offer">Bán Chạy</div>
-                            <div class="thumbnail">
-                                <a href="{{ route('user.products_detail', $bellingProduct->id) }}"><img src="{{ asset("asset/client/images/products/small/$bellingProduct->img") }}" alt="Product Name"></a>
+                    <div class="row">
+                        @foreach ($bellingProducts as $bellingProduct)
+                        <div class="col-md-3 col-sm-6">
+                            <div class="products">
+                                <div class="offer">Bán Chạy</div>
+                                <div class="thumbnail">
+                                    <a href="{{ route('user.products_detail', $bellingProduct->id) }}"><img src="{{ asset("asset/client/images/products/small/$bellingProduct->img") }}" alt="Product Name"></a>
+                                </div>
+                                <div class="productname" style="height: 42px;">{{ $bellingProduct->name }}</div>
+                                <h4 class="price">{{ format_number_to_money($bellingProduct->price_sell) }} VNĐ</h4>
+                                <div class="productname" style="padding-bottom: 10px; padding-top: unset;">
+                                    <x-avg-stars :number="$bellingProduct->avg_rating" />
+                                    <span style="font-size: 14px;">Đã bán: {{ $bellingProduct->sum }}</span>
+                                </div>
+                                <div class="button_group"><a href="{{ route('user.products_detail', $bellingProduct->id) }}" class="button add-cart" type="button">Xem Chi Tiết</a></div>
                             </div>
-                            <div class="productname" style="height: 42px;">{{ $bellingProduct->name }}</div>
-                            <h4 class="price">{{ format_number_to_money($bellingProduct->price_sell) }} VNĐ</h4>
-                            <div class="productname" style="padding-bottom: 10px; padding-top: unset;">
-                                <x-avg-stars :number="$bellingProduct->avg_rating" />
-                                <span style="font-size: 14px;">Đã bán: {{ $bellingProduct->sum }}</span>
-                            </div>
-                            <div class="button_group"><a href="{{ route('user.products_detail', $bellingProduct->id) }}" class="button add-cart" type="button">Xem Chi Tiết</a></div>
                         </div>
+                        @endforeach
                     </div>
-                    @endforeach
-                </div>
                 </li>
             </ul>
         </div>
@@ -82,8 +83,8 @@
             <div class="control"></div>
             <ul>
                 <li>
-                <div class="row">
-                    @foreach ($newProducts as $newProduct)
+                    <div class="row">
+                        @foreach ($newProducts as $newProduct)
                         <div class="col-md-3 col-sm-6">
                             <div class="products">
                                 <div class="offer">Mới Nhất</div>
@@ -97,12 +98,21 @@
                                 <div class="button_group"><a href="{{ route('user.products_detail', $newProduct->id) }}" class="button add-cart" type="button">Xem Chi Tiết</a></div>
                             </div>
                         </div>
-                    @endforeach
-                </div>
+                        @endforeach
+                    </div>
                 </li>
             </ul>
         </div>
         <div class="clearfix"></div>
     </div>
+</div>
+
+{{-- Khối Gợi Ý Sản Phẩm AI sử dụng Component --}}
+<div class="container">
+    <x-ai-recommendations
+        :products="$recommendedProducts"
+        title="Gợi Ý Dành Cho Bạn"
+        subtitle="Dựa trên hành vi mua hàng của bạn"
+        badge="AI Gợi Ý" />
 </div>
 @endsection
